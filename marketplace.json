@@ -88,13 +88,14 @@
     },
     {
       "name": "knowledge",
-      "description": "Explaining code, writing docs and analyzing data",
+      "description": "Explaining code, writing docs, analyzing data and finding local places",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/explain-code",
         "./skills/write-docs",
-        "./skills/data-analysis"
+        "./skills/data-analysis",
+        "./skills/local-search"
       ]
     }
   ]

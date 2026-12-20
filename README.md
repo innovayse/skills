@@ -19,7 +19,7 @@ The skills use the open `SKILL.md` format, so they also work in other agents tha
 
 ## Skills
 
-30 skills in 7 groups.
+31 skills in 7 groups.
 
 ### Git workflow
 
@@ -85,6 +85,7 @@ The skills use the open `SKILL.md` format, so they also work in other agents tha
 | [`explain-code`](skills/explain-code) | Explains how code, a function, module, flow, or whole project works, with file:line references, at the depth asked. |
 | [`write-docs`](skills/write-docs) | Writes or updates README files, API reference, usage guides, and code comments (JSDoc, PHPDoc, docstrings) verified against the real code. |
 | [`data-analysis`](skills/data-analysis) | Analyzes CSV, JSON, Excel or database extracts and reports verified findings. |
+| [`local-search`](skills/local-search) | Finds places such as cafes, shops and services near a location without any map API key. |
 
 ## How Sonik uses these skills
 
