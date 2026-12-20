@@ -1,0 +1,17 @@
+.git
+.gitignore
+node_modules
+vendor
+dist
+build
+.next
+coverage
+*.log
+.env
+.env.*
+!.env.example
+Dockerfile*
+docker-compose*.yml
+.DS_Store
+.idea
+.vscode

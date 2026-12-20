@@ -1,0 +1,101 @@
+{
+  "name": "innovayse-skills",
+  "owner": {
+    "name": "Innovayse",
+    "url": "https://innovayse.com"
+  },
+  "metadata": {
+    "description": "Official Innovayse skills for Sonik AI",
+    "version": "1.0.0",
+    "homepage": "https://github.com/innovayse/skills",
+    "license": "Apache-2.0"
+  },
+  "plugins": [
+    {
+      "name": "git-workflow",
+      "description": "Commits, pull requests, merge conflicts and releases",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/git-commit",
+        "./skills/pull-request",
+        "./skills/merge-conflicts",
+        "./skills/release-changelog"
+      ]
+    },
+    {
+      "name": "code-quality",
+      "description": "Code review, security review, refactoring, performance and tests",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/code-review",
+        "./skills/security-review",
+        "./skills/refactor",
+        "./skills/performance",
+        "./skills/write-tests"
+      ]
+    },
+    {
+      "name": "troubleshooting",
+      "description": "Debugging and fixing failing CI",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/debugging",
+        "./skills/fix-ci"
+      ]
+    },
+    {
+      "name": "development",
+      "description": "Planning and building features: frontend, CSS, REST APIs, integrations, errors, SQL, migrations, i18n",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/feature-plan",
+        "./skills/frontend-component",
+        "./skills/css-styling",
+        "./skills/rest-api",
+        "./skills/api-integration",
+        "./skills/error-handling",
+        "./skills/sql-query",
+        "./skills/database-migration",
+        "./skills/i18n"
+      ]
+    },
+    {
+      "name": "web-quality",
+      "description": "Accessibility and SEO audits",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/accessibility-audit",
+        "./skills/seo-audit"
+      ]
+    },
+    {
+      "name": "operations",
+      "description": "Configuration, logging, Docker deploys, dependency upgrades and shell scripts",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/env-config",
+        "./skills/logging-monitoring",
+        "./skills/docker-deploy",
+        "./skills/dependency-upgrade",
+        "./skills/shell-script"
+      ]
+    },
+    {
+      "name": "knowledge",
+      "description": "Explaining code, writing docs and analyzing data",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/explain-code",
+        "./skills/write-docs",
+        "./skills/data-analysis"
+      ]
+    }
+  ]
+}

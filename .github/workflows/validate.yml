@@ -8,16 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check SKILL.md frontmatter
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate skills, links, scripts and marketplace
+        run: python3 scripts/validate.py
+      - name: Scripts print help
         run: |
           status=0
-          for f in skills/*/SKILL.md template/SKILL.md; do
-            [ -f "$f" ] || continue
-            dir=$(basename "$(dirname "$f")")
-            name=$(awk '/^---$/{n++; next} n==1 && /^name:/{sub(/^name:[ ]*/,""); print; exit}' "$f")
-            desc=$(awk '/^---$/{n++; next} n==1 && /^description:/{print; exit}' "$f")
-            if [ -z "$name" ] || [ -z "$desc" ]; then echo "::error file=$f::name and description are required"; status=1; fi
-            if ! echo "$name" | grep -Eq '^[a-z0-9-]+$'; then echo "::error file=$f::invalid name '$name'"; status=1; fi
-            if [ "$dir" != "template" ] && [ "$dir" != "$name" ]; then echo "::error file=$f::folder '$dir' must equal name '$name'"; status=1; fi
+          for f in skills/*/scripts/*; do
+            (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$f" -h >/dev/null 2>&1 </dev/null) || { echo "::error file=$f::-h failed"; status=1; }
           done
           exit $status
