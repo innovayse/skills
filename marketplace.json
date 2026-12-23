@@ -121,6 +121,15 @@
         "./skills/linux-apps",
         "./skills/windows-apps"
       ]
+    },
+    {
+      "name": "mobile",
+      "description": "Working in apps on a connected Android phone or emulator",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/mobile-apps"
+      ]
     }
   ]
 }
