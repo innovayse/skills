@@ -3,12 +3,14 @@
 
 Checks: frontmatter (name equals folder, description 1-300 chars), required sections,
 relative links to references/, scripts/ and assets/ exist and every such file is linked,
-scripts are executable with a shebang and pass a syntax check, marketplace.json lists every
-skill exactly once, and no AI vendor names appear in skill files.
+scripts are executable with a shebang and pass a syntax check (.ps1 only in windows-* skills, with
+comment-based help, parsed when pwsh is installed), marketplace.json lists every skill exactly
+once, and no AI vendor names appear in skill files.
 """
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -17,6 +19,11 @@ SECTIONS = ["Inputs to collect", "Procedure", "Verification", "Output", "Rules",
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 VENDORS = re.compile(r"\b(" + "|".join(["cla" + "ude", "anthro" + "pic", "open" + "ai"]) + r")\b", re.I)
 LINK = re.compile(r"((?:references|scripts|assets)/[A-Za-z0-9_.\-]+)")
+PS_HELP = re.compile(r"<#(?:(?!#>).)*^\s*\.SYNOPSIS\b", re.S | re.M)
+PS_PARSE = (
+    "$e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($env:PS1_FILE, [ref]$null, [ref]$e); "
+    "if ($e) { [Console]::Error.WriteLine(\"line $($e[0].Extent.StartLineNumber): $($e[0].Message)\"); exit 1 }"
+)
 errors = []
 
 
@@ -95,11 +102,33 @@ def check_script(fp, frel):
     first = open(fp, encoding="utf-8").readline()
     if not first.startswith("#!"):
         err(frel, "no shebang")
+    if fp.endswith(".ps1"):
+        check_powershell(fp, frel)
+        return
     if fp.endswith(".py"):
         cmd = [sys.executable, "-c", "import ast,sys; ast.parse(open(sys.argv[1]).read())", fp]
     else:
         cmd = ["bash", "-n", fp]
     result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        err(frel, "syntax error: " + (result.stderr.strip().splitlines() or ["?"])[-1])
+
+
+def check_powershell(fp, frel):
+    skill = os.path.basename(os.path.dirname(os.path.dirname(fp)))
+    if not skill.startswith("windows-"):
+        err(frel, "PowerShell is only for Windows-only skills (name starts with 'windows-')")
+    text = open(fp, encoding="utf-8").read()
+    if not text.isascii():
+        err(frel, "not ASCII (Windows PowerShell 5.1 would misread it)")
+    if not PS_HELP.search(text):
+        err(frel, "no comment-based help with .SYNOPSIS")
+    pwsh = shutil.which("pwsh")
+    if not pwsh:
+        print(f"note: {frel}: syntax not checked, pwsh is not installed")
+        return
+    result = subprocess.run([pwsh, "-NoProfile", "-NonInteractive", "-Command", PS_PARSE],
+                            capture_output=True, text=True, env={**os.environ, "PS1_FILE": fp})
     if result.returncode != 0:
         err(frel, "syntax error: " + (result.stderr.strip().splitlines() or ["?"])[-1])
 

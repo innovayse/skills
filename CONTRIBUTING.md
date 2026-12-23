@@ -11,7 +11,7 @@
 
    ```bash
    python3 scripts/validate.py
-   for f in skills/*/scripts/*; do "$f" -h >/dev/null || echo "FAIL $f"; done
+   for f in skills/*/scripts/*; do case "$f" in *.ps1) continue ;; esac; "$f" -h >/dev/null || echo "FAIL $f"; done
    ```
 
 7. Do not include secrets, internal URLs, personal data or names of AI vendors.

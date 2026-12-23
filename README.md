@@ -19,7 +19,7 @@ The skills use the open `SKILL.md` format, so they also work in other agents tha
 
 ## Skills
 
-31 skills in 7 groups.
+40 skills in 10 groups.
 
 ### Git workflow
 
@@ -87,6 +87,30 @@ The skills use the open `SKILL.md` format, so they also work in other agents tha
 | [`data-analysis`](skills/data-analysis) | Analyzes CSV, JSON, Excel or database extracts and reports verified findings. |
 | [`local-search`](skills/local-search) | Finds places such as cafes, shops and services near a location without any map API key. |
 
+### Design
+
+| Skill | What it does |
+|-------|--------------|
+| [`illustrator`](skills/illustrator) | Works in Adobe Illustrator on this computer: draws, edits, aligns, colours, sets text, places images, checks and exports. Sonik AI Desktop on a Mac only. |
+| [`photoshop`](skills/photoshop) | Works in Adobe Photoshop on this computer: edits, retouches, cuts out, sets text, resizes and exports. |
+| [`blender`](skills/blender) | Builds and edits Blender scenes with Python, renders and exports them. |
+
+### Desktop apps
+
+| Skill | What it does |
+|-------|--------------|
+| [`code-editors`](skills/code-editors) | Works in VS Code, Cursor, Antigravity, Zed, JetBrains and Xcode, sets them up, and hands coding work to Sonik Code in them. |
+| [`office-apps`](skills/office-apps) | Works in Word, Excel, PowerPoint, Pages, Numbers, Keynote and LibreOffice on this computer. |
+| [`mac-apps`](skills/mac-apps) | Works in desktop programs on a Mac in the background, without moving the mouse, typing or raising windows. Sonik Code only. |
+| [`linux-apps`](skills/linux-apps) | Works in desktop programs on Linux in the background through AT-SPI, without moving the mouse, typing or raising windows. Sonik Code and Sonik AI Desktop. |
+| [`windows-apps`](skills/windows-apps) | Works in Windows desktop programs in the background, without mouse, keyboard or window focus: reads windows, fills fields, presses buttons. Sonik Code and Sonik AI Desktop. |
+
+### Mobile
+
+| Skill | What it does |
+|-------|--------------|
+| [`mobile-apps`](skills/mobile-apps) | Works in apps on a connected Android phone or emulator through adb: installs, taps by text, types, takes screenshots, reads logs and reaches a local dev server. |
+
 ## How Sonik uses these skills
 
 Every skill in this repository ships with Sonik as a **built-in Innovayse skill**: nothing to install.
@@ -104,7 +128,7 @@ Built-in skills are read-only. To change one, open a pull request here.
 skills/<name>/
 ├── SKILL.md          # required: frontmatter + instructions (entry point, kept short)
 ├── references/       # optional: checklists, decision tables, per-stack commands
-├── scripts/          # optional: helper scripts (bash or Python 3 stdlib)
+├── scripts/          # optional: helper scripts (bash, Python 3 stdlib, or PowerShell for Windows-only skills)
 └── assets/           # optional: templates such as a PR body or CHANGELOG
 ```
 
@@ -132,7 +156,7 @@ Sonik picks up skills from `.sonik/skills/` (and `.agents/skills/`) after you ap
 
 ## Marketplace
 
-[`marketplace.json`](marketplace.json) lists every skill grouped into plugins (`git-workflow`, `code-quality`, `troubleshooting`, `development`, `web-quality`, `operations`, `knowledge`). Tools that read a skills marketplace can install a whole group from it.
+[`marketplace.json`](marketplace.json) lists every skill grouped into plugins (`git-workflow`, `code-quality`, `troubleshooting`, `development`, `web-quality`, `operations`, `knowledge`, `design`, `desktop-apps`, `mobile`). Tools that read a skills marketplace can install a whole group from it.
 
 ## Writing a skill
 

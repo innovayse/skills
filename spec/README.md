@@ -17,6 +17,7 @@ skills/<name>/
 | `name` | yes | Lowercase letters, digits, single hyphens; equals the folder name |
 | `description` | yes | 1-300 characters: what the skill does, `Use when ...`, and `Not for ...` when a sibling skill could be confused with it |
 | `disable-model-invocation` | no | `true` = only the person can start the skill with `/name`; the agent never loads it on its own |
+| `products` | no | `[desktop]` or `[code]` = only turns of that Sonik product offer the skill, because it needs what only that product has; without it every product offers it |
 | `license` | no | A license other than the repository's, with `LICENSE.txt` in the folder |
 
 ## SKILL.md body
@@ -40,6 +41,7 @@ Keep `SKILL.md` between 50 and 110 lines. Move long material into `references/`.
 - Files are UTF-8 text.
 - `references/*.md`: one topic per file.
 - `scripts/*`: bash (`#!/usr/bin/env bash`, `set -euo pipefail`) or Python 3 standard library only; executable; print usage with `-h`; work on macOS and Linux; read-only unless the skill says otherwise; never push, delete or read secrets.
+- `scripts/*.ps1`: PowerShell, only in a Windows-only skill, whose name starts with `windows-`; first line `#!/usr/bin/env pwsh`; comment-based help with `.SYNOPSIS`; ASCII only, because Windows PowerShell 5.1 misreads other text without a byte order mark; works in Windows PowerShell 5.1 and PowerShell 7; prints usage with `-h`, on any system. The other script rules apply, except macOS and Linux. The syntax is checked when `pwsh` is installed.
 - `assets/*`: templates, named `*-template.*` or `*.template`.
 
 ## Writing for agents
