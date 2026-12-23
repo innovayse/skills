@@ -19,7 +19,7 @@ The skills use the open `SKILL.md` format, so they also work in other agents tha
 
 ## Skills
 
-40 skills in 10 groups.
+41 skills in 10 groups.
 
 ### Git workflow
 
@@ -109,7 +109,8 @@ The skills use the open `SKILL.md` format, so they also work in other agents tha
 
 | Skill | What it does |
 |-------|--------------|
-| [`mobile-apps`](skills/mobile-apps) | Works in apps on a connected Android phone or emulator through adb: installs, taps by text, types, takes screenshots, reads logs and reaches a local dev server. |
+| [`android-apps`](skills/android-apps) | Works in apps on a connected Android phone or emulator through adb: reads the screen, taps by text, types, installs, takes screenshots and reads logs. Sonik Code and Sonik AI Desktop. |
+| [`ios-apps`](skills/ios-apps) | Works in apps in the iPhone and iPad Simulator on a Mac in the background, without moving the mouse, typing or raising windows; installs and starts apps on a real iPhone. Sonik Code and Sonik AI Desktop. |
 
 ## How Sonik uses these skills
 

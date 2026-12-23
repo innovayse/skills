@@ -124,11 +124,12 @@
     },
     {
       "name": "mobile",
-      "description": "Working in apps on a connected Android phone or emulator",
+      "description": "Working in apps on an Android phone or emulator and in the iPhone Simulator",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/mobile-apps"
+        "./skills/android-apps",
+        "./skills/ios-apps"
       ]
     }
   ]
