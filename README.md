@@ -19,7 +19,7 @@ The skills use the open `SKILL.md` format, so they also work in other agents tha
 
 ## Skills
 
-39 skills in 9 groups.
+40 skills in 10 groups.
 
 ### Git workflow
 
@@ -105,6 +105,12 @@ The skills use the open `SKILL.md` format, so they also work in other agents tha
 | [`linux-apps`](skills/linux-apps) | Works in desktop programs on Linux in the background through AT-SPI, without moving the mouse, typing or raising windows. Sonik Code and Sonik AI Desktop. |
 | [`windows-apps`](skills/windows-apps) | Works in Windows desktop programs in the background, without mouse, keyboard or window focus: reads windows, fills fields, presses buttons. Sonik Code and Sonik AI Desktop. |
 
+### Mobile
+
+| Skill | What it does |
+|-------|--------------|
+| [`mobile-apps`](skills/mobile-apps) | Works in apps on a connected Android phone or emulator through adb: installs, taps by text, types, takes screenshots, reads logs and reaches a local dev server. |
+
 ## How Sonik uses these skills
 
 Every skill in this repository ships with Sonik as a **built-in Innovayse skill**: nothing to install.
@@ -150,7 +156,7 @@ Sonik picks up skills from `.sonik/skills/` (and `.agents/skills/`) after you ap
 
 ## Marketplace
 
-[`marketplace.json`](marketplace.json) lists every skill grouped into plugins (`git-workflow`, `code-quality`, `troubleshooting`, `development`, `web-quality`, `operations`, `knowledge`, `design`, `desktop-apps`). Tools that read a skills marketplace can install a whole group from it.
+[`marketplace.json`](marketplace.json) lists every skill grouped into plugins (`git-workflow`, `code-quality`, `troubleshooting`, `development`, `web-quality`, `operations`, `knowledge`, `design`, `desktop-apps`, `mobile`). Tools that read a skills marketplace can install a whole group from it.
 
 ## Writing a skill
 
