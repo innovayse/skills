@@ -1,11 +1,12 @@
 ---
-name: mobile-apps
-description: Operates and tests apps on a connected Android phone or emulator through adb, installs APKs, taps by text, types, takes screenshots, reads logs, reaches a local dev server. Use when asked to check, run or automate an app on a phone. Not for iPhone, or for desktop programs (mac-apps, linux-apps).
+name: android-apps
+description: Works in apps on a connected Android phone or emulator through adb - reads the screen, taps by text, types, installs, takes screenshots, reads logs. Use when asked to use, test or automate an app on Android. Not for iPhone (ios-apps) or for desktop programs (mac-apps, linux-apps, windows-apps).
+products: [code, desktop]
 ---
 
-# Mobile Apps
+# Android Apps
 
-The result the person asked for, reached in an app on their Android device, and read back from the screen or the log as proof.
+The result the person asked for, reached inside an app on their Android phone or emulator, and read back from the screen or the log as proof.
 
 ## Inputs to collect
 - Run `scripts/android-ui.py check`: device, Android version, ABI, language, lock state and the window in front. Exit 3 → tell the person what the message says and wait.
@@ -54,6 +55,7 @@ Left on the phone: <Wi-Fi settings, installed builds, or "nothing">
 ```
 
 ## Rules
+- NEVER operate Sonik's own approval prompts.
 - NEVER uninstall an app or clear its data without a yes for that app.
 - Use `--accept-prompt` only for an APK the person asked you to install. Permission, account, payment and security questions are the person's to answer.
 - NEVER type the person's own passwords, codes or card numbers. `--test-account` is for test accounts only.
