@@ -97,6 +97,30 @@
         "./skills/data-analysis",
         "./skills/local-search"
       ]
+    },
+    {
+      "name": "design",
+      "description": "Working in design apps on this computer",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/illustrator",
+        "./skills/photoshop",
+        "./skills/blender"
+      ]
+    },
+    {
+      "name": "desktop-apps",
+      "description": "Working in desktop programs on this computer",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/code-editors",
+        "./skills/office-apps",
+        "./skills/mac-apps",
+        "./skills/linux-apps",
+        "./skills/windows-apps"
+      ]
     }
   ]
 }
