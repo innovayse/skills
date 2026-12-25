@@ -15,6 +15,8 @@ Read:
   windows    [-Find text]                      top-level windows and their dialogs
   tree       -Window handle | -Ref ref         elements, with a ref for each
              [-Find text] [-Role name] [-Depth 25] [-Max 200] [-All]
+  focused    [-Window handle]                  the element that has the keyboard, its
+                                               window and, in a table, the active cell
   get-value  -Ref ref                          text, number or state of an element
   wait       [-Window handle] -Find text       until an element (or, without -Window,
              [-Role name] [-Timeout 10] [-Gone]  a window) appears or is gone
@@ -38,6 +40,8 @@ Act:
   ref|role|name|automationId|value|actions
 -ValueFile is a UTF-8 file; one line break at its end is ignored.
 -All also lists nameless layout elements.
+focused looks at the whole computer; with -Window it adds inWindow. cell.known is false
+  when the focus is in a table and the program does not tell the cell. Then do not type.
 
 Exit codes: 0 done, 1 error, 2 wrong usage, 3 not found or changed (read again),
 4 no way to do it in the background (the person does it), 5 refused (password
@@ -197,6 +201,7 @@ public static extern IntPtr GetProp(IntPtr hWnd, string name);
         $request.Add($property)
     }
     $request.Push()   # stays active until the script ends
+    $script:Request = $request
 }
 
 # ---------------------------------------------------------------- elements
@@ -489,6 +494,124 @@ function Get-Windows {
     }
 }
 
+# ---------------------------------------------------------------- focus
+
+# The items from the window down to the element that has the keyboard.
+function Get-FocusChain {
+    $AE = [System.Windows.Automation.AutomationElement]
+    $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+    $up = New-Object System.Collections.ArrayList
+    $at = $AE::FocusedElement
+    while ($null -ne $at -and $up.Count -lt 100 -and -not [System.Windows.Automation.Automation]::Compare($at, $AE::RootElement)) {
+        $up.Insert(0, $at)
+        $at = $walker.GetParent($at, $script:Request)
+    }
+    # Start at the innermost window: a dialog is found below the window that owns it.
+    $start = -1
+    for ($i = 0; $i -lt $up.Count; $i++) {
+        if ($up[$i].Cached.NativeWindowHandle -eq 0) { continue }
+        if ($start -lt 0 -or $up[$i].Cached.ControlType -eq [System.Windows.Automation.ControlType]::Window) { $start = $i }
+    }
+    if ($start -lt 0) { Stop-With 3 'no_focus' 'No element has the keyboard now, or the program does not tell. Do not type.' }
+
+    $item = New-Node $up[$start] $null '-' ([long]$up[$start].Cached.NativeWindowHandle)
+    $item
+    $placed = $true
+    for ($i = $start + 1; $i -lt $up.Count; $i++) {
+        $next = $null
+        if ($placed) {
+            try {
+                foreach ($child in @(Get-Children $item)) {
+                    if ([System.Windows.Automation.Automation]::Compare($child.el, $up[$i])) { $next = $child; break }
+                }
+            } catch { $next = $null }
+        }
+        # An element its own parent does not list has no place in the tree, so it gets no ref.
+        if ($null -eq $next) { $placed = $false; $next = New-Node $up[$i] $item '' $item.root }
+        $item = $next
+        $item
+    }
+}
+
+function Format-Focus($Item) {
+    $out = Format-Item $Item
+    if ($Item.path -eq '') { $out.Remove('ref'); $out.actions = @() }
+    return $out
+}
+
+function Find-Pattern($Item, [string]$Name) {
+    try { return Get-Pattern $Item $Name } catch { return $null }
+}
+
+function Test-Table($Item) {
+    if (@('DataGrid', 'Table') -contains $Item.role) { return $true }
+    return ($Item.class -match '(Grid|Table)(Control|View)' -or $Item.id -match 'GridControl' -or $null -ne (Find-Pattern $Item 'Grid'))
+}
+
+# The name of the header above an element: only when the element lies within the width of one header.
+function Get-HeaderAbove($Table, $Item) {
+    $AE = [System.Windows.Automation.AutomationElement]
+    $isHeader = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::HeaderItem)
+    $box = $Item.el.Current.BoundingRectangle
+    if ($box.IsEmpty) { return '' }
+    $names = @(foreach ($header in $Table.el.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isHeader)) {
+            $top = $header.Current.BoundingRectangle
+            if ($top.IsEmpty -or -not $header.Cached.Name) { continue }
+            if ($box.Left -ge $top.Left - 4 -and $box.Right -le $top.Right + 4 -and $box.Top -ge $top.Bottom - 4) { [string]$header.Cached.Name }
+        })
+    if ($names.Count -ne 1) { return '' }
+    return $names[0]
+}
+
+# The active cell, or nothing when the focus is not in a table.
+function Get-ActiveCell($Chain) {
+    $cell = $null; $grid = $null; $table = $null; $row = $null
+    $onTable = $false   # the focus is on the table as a whole
+    for ($i = $Chain.Count - 1; $i -gt 0; $i--) {
+        $item = $Chain[$i]
+        if ($null -eq $cell) {
+            $grid = Find-Pattern $item 'GridItem'
+            if ($null -ne $grid) { $cell = $item; continue }
+        }
+        if ($null -eq $row -and @('DataItem', 'ListItem') -contains $item.role) { $row = $item }
+        if (Test-Table $item) { $table = $item; $onTable = ($i -eq $Chain.Count - 1); break }
+    }
+    if ($null -eq $cell -and $null -eq $table) { return $null }
+
+    $focus = $Chain[-1]
+    $out = [ordered]@{ known = $false }
+    if ($null -ne $table) {
+        $out.table = Get-Short $table.name $ShortText
+        if ($table.id) { $out.tableId = $table.id }
+    }
+    $column = ''
+    if ($null -ne $cell) {
+        $out.rowIndex = $grid.Current.Row
+        $out.columnIndex = $grid.Current.Column
+        $out.known = $true
+        $part = Find-Pattern $cell 'TableItem'
+        if ($null -ne $part) {
+            try { $column = (@($part.Current.GetColumnHeaderItems() | ForEach-Object { $_.Current.Name }) -join ' / ') } catch { $column = '' }
+        }
+        if ($column) { $out.columnFrom = 'program' }
+    }
+    if (-not $column -and $null -ne $table -and -not $onTable) {
+        $place = $focus
+        if ($null -ne $cell) { $place = $cell }
+        try { $column = Get-HeaderAbove $table $place } catch { $column = '' }
+        if ($column) { $out.known = $true; $out.columnFrom = 'header position' }
+    }
+    if ($column) { $out.column = Get-Short $column $ShortText }
+    if ($null -ne $row) { $out.row = Get-Short $row.name $ShortText }
+    if ($null -ne $cell -and -not $focus.secret) {
+        $value = $null
+        try { $value = Read-Value $cell $ShortText } catch { $value = $null }
+        if ($null -ne $value) { $out.value = $value }
+    }
+    if (-not $out.known) { $out.warning = 'The focus is in a table, but the program does not tell in which cell. Do not type until the active cell is known.' }
+    return $out
+}
+
 # ---------------------------------------------------------------- acting
 
 function Assert-Can($Item, [string]$Action) {
@@ -552,6 +675,17 @@ function Invoke-Request {
                 try { $null = $list.Add((Format-Item $item)) } catch { continue }
             }
             $out = [ordered]@{ ok = $true; window = $start.root; count = $list.Count; truncated = ($more -or $script:Capped); elements = $list.ToArray() }
+            if ($script:Warning) { $out.warning = $script:Warning }
+            Write-Result $out
+            return
+        }
+        'focused' {
+            $chain = @(Get-FocusChain)
+            $item = $chain[-1]
+            $out = [ordered]@{ ok = $true; window = (Format-Window $chain[0] 0); focused = (Format-Focus $item) }
+            if ($Window) { $out.inWindow = ($chain[0].root -eq (Get-Handle)) }
+            $cell = Get-ActiveCell $chain
+            if ($null -ne $cell) { $out.cell = $cell }
             if ($script:Warning) { $out.warning = $script:Warning }
             Write-Result $out
             return
@@ -709,10 +843,11 @@ function Get-Handle {
 
 # ---------------------------------------------------------------- main
 
-$Commands = @('windows', 'tree', 'get-value', 'wait', 'invoke', 'set-value', 'toggle', 'select', 'expand', 'scroll', 'close')
+$Commands = @('windows', 'tree', 'focused', 'get-value', 'wait', 'invoke', 'set-value', 'toggle', 'select', 'expand', 'scroll', 'close')
 $Warning = $null
 $Capped = $false
 $PatternProps = $null
+$Request = $null
 
 if ($Help) {
     $source = [System.IO.File]::ReadAllText($PSCommandPath)
