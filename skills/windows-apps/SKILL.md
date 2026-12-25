@@ -30,6 +30,7 @@ Below, `win-ui` stands for `powershell -NoProfile -ExecutionPolicy Bypass -File 
    - `win-ui toggle -Ref <ref> -State on`, `win-ui select -Ref <ref>`, `win-ui expand -Ref <ref>` (`-Collapse` to close), `win-ui scroll -Ref <ref>` (`-Direction down` or `-Percent 100` for a scroll area).
    - `win-ui close -Ref <ref of the window>` asks the window to close, as its X does.
 6. Long lists and grids hold only the visible rows (a list of 800 shows about 30). Use the program's own filter or search field (`set-value` into it), `wait` for the row, then act on it. Scrolling row by row is the last resort.
+   - `win-ui focused` tells which element has the keyboard, in which window, and in a table which cell: `cell.known`, `cell.column`, `cell.row`. `known: false` means that the program does not say it; without `row` take the row from the picture. It reports the whole computer, so check that `window` is yours.
 7. After each step that opens, closes or loads something → `win-ui wait -Window <handle> -Find "text" -Timeout 20` (`-Gone` for something that must disappear), then `tree` again. Refs are valid only while the element stays the same.
 8. Go by the exit code:
    - 3 (gone or changed) → run `tree` again and take the new ref.
@@ -39,8 +40,18 @@ Below, `win-ui` stands for `powershell -NoProfile -ExecutionPolicy Bypass -File 
    - `invoke` on a list or tree row only selected it and nothing opened → look for the program's own open or edit button first; otherwise open it with a double click through the `screen_*` tools, as for exit code 4.
 9. If `foregroundChanged` is `true` → a window came to the front or the person switched windows. If the program did it, tell the person before the next such step.
 
+### Tables
+A cell typed into blindly puts data in the wrong place. This holds for every table whose cells you fill, also a spreadsheet:
+1. A file, an import, a command or an API of the program comes first. Type into a table only when there is none, or for a few rows.
+2. If the cells are in the tree with `set-value` → use that; it needs no active cell. If only the headers are there → the cells need the `screen_*` tools; without them give the person the exact values.
+3. Choose the cell with the keyboard (Tab, Enter, arrows; Insert where the program uses it), not by clicking on the picture. Keys differ between programs: press one once and look where it went.
+4. Before each entry know the active cell: row and column. Run `win-ui focused`, look at the picture (frame, text cursor, row mark), and use what the screen tools say about the focused element. If a tool warns that the target is not known, believe it. Not known → stop and ask the person.
+5. When the typing tool needs a target, give the active cell itself, never the table or a guessed point. Type one value.
+6. Then read the value back from the cell, or from the total under the table. Wrong or cut off → correct it before the next cell. After the first row check everything once more.
+7. Save only after the check and after the person's yes.
+
 ## Bundled files
-- `scripts/win-ui.ps1`: all commands; `-h` prints them with options and exit codes. Reading: `windows`, `tree`, `get-value`, `wait`. The other commands change something.
+- `scripts/win-ui.ps1`: all commands; `-h` prints them with options and exit codes. Reading: `windows`, `tree`, `focused`, `get-value`, `wait`. The other commands change something.
 - `references/controls.md`: which programs and controls can be operated in the background, and what to do with the rest. Open it on exit code 4 or when a tree is empty.
 
 ## Verification
@@ -63,12 +74,14 @@ A few plain lines in the language of the person's latest message: what was done 
 - NEVER answer "Save changes?" or close a window with unsaved work without asking.
 - Touch only the windows the task needs, and do not repeat private content you saw that the task does not need.
 
+- NEVER type into a table cell before you know that it is the active one; NEVER save a table you have not read back and the person has not agreed to.
 - NEVER click or type into a part of the screen that is black or shows no elements, at guessed coordinates. Look once more; if it stays so, tell the person what to enter there.
 
 ## Common mistakes
 - Reusing a ref after a dialog, page or list changed → run `tree` again.
 - Reading the whole tree of a large program → use `-Find`, `-Role`, or `-Ref` of one pane.
 - Searching for an English label in a program in another language → look at the names in `tree` first; `automationId` often stays the same.
+- Typing a whole row at once → a lost first key shifts every value. One cell, read back, next cell.
 - Reporting success from `ok: true` → read the state back.
 - Repeating `invoke` because nothing seems to happen → look for a dialog in `windows` first; a second press can send twice.
 - Searching a long list by reading the tree → only visible rows are there; use the program's filter field.
