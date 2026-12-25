@@ -1,6 +1,6 @@
 ---
 name: windows-apps
-description: Works in Windows desktop programs in the background, without mouse, keyboard or window focus - lists windows, reads them, fills fields, presses buttons, selects, scrolls. Use when asked to control Windows or do something in a Windows program. Not for web pages or commands (shell-script).
+description: Works in Windows desktop programs in the background, without mouse, keyboard or window focus - lists windows, reads them, fills fields, presses buttons, selects, scrolls. Use when asked to do something in a Windows program. Not for web pages or system tasks (windows-system).
 products: [code, desktop]
 ---
 

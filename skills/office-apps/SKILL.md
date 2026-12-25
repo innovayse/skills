@@ -70,5 +70,6 @@ In the language of the person's latest message, a few plain lines: what was chan
 - Writing to the file while the program holds it open → work through the program, or the next save wipes the change.
 - `New-Object -ComObject` when the document is already open → it may start a second program that opens the file read-only; join the running one.
 - Rewriting the whole text to change one word → formatting is lost; use find and replace or edit the one range.
+- Armenian or Russian text broken in Word or Excel on Windows → Windows PowerShell 5.1 reads a `.ps1` without BOM as ANSI: save the script as UTF-8 with BOM, or read the text from a UTF-8 file with `Get-Content -Encoding UTF8`.
 - Localised style or function names → use built-in style constants and `Formula` (English) instead of typed names.
 - Calculating a total yourself and typing the number → write the formula.

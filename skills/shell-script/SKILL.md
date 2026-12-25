@@ -1,6 +1,6 @@
 ---
 name: shell-script
-description: Writes and fixes robust, portable bash/zsh/sh scripts - installers, automation wrappers, CI helpers, cron jobs. Use when asked to "write a script", "automate this in bash", "fix this shell script" or "make it work on macOS and Linux". Not for Docker setup (docker-deploy) or env files (env-config).
+description: Writes and fixes robust, portable bash/zsh/sh scripts - installers, automation wrappers, CI helpers, cron jobs. Use when asked to "write a script" or "fix this shell script". Not for Docker (docker-deploy), env files (env-config) or system tasks (mac-system, linux-system, windows-system).
 ---
 
 # Shell Script
