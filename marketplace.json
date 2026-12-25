@@ -119,7 +119,11 @@
         "./skills/office-apps",
         "./skills/mac-apps",
         "./skills/linux-apps",
-        "./skills/windows-apps"
+        "./skills/windows-apps",
+        "./skills/as-accountant",
+        "./skills/mac-system",
+        "./skills/linux-system",
+        "./skills/windows-system"
       ]
     },
     {
