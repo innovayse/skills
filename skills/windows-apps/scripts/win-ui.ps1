@@ -30,6 +30,12 @@ Act:
   close      -Ref ref                          window ref from "windows" or "tree"
 
 -Find matches part of a name (any case) or a whole automationId.
+-FindFile file.txt reads the -Find text from a UTF-8 file: use it for non-Latin
+  text, which a cmd or PowerShell command line can garble.
+-Out file writes the full result to a UTF-8 file and prints only a short
+  summary: use it for large trees and for non-Latin names.
+-Flat (tree) gives one line per element instead of JSON:
+  ref|role|name|automationId|value|actions
 -ValueFile is a UTF-8 file; one line break at its end is ignored.
 -All also lists nameless layout elements.
 
@@ -51,6 +57,9 @@ param(
     [string]$Window = '',
     [string]$Ref = '',
     [string]$Find = '',
+    [string]$FindFile = '',
+    [string]$Out = '',
+    [switch]$Flat,
     [string]$Role = '',
     [int]$Depth = 25,
     [int]$Max = 200,
@@ -92,7 +101,27 @@ function Write-Utf8([string]$Text) {
 }
 
 function Write-Result($Data) {
-    Write-Utf8 (ConvertTo-Json -InputObject $Data -Depth 8 -Compress)
+    $text = ConvertTo-Json -InputObject $Data -Depth 8 -Compress
+    if ($Flat -and $Data.Contains('elements')) {
+        $lines = New-Object System.Collections.ArrayList
+        $null = $lines.Add("count=$($Data.count) truncated=$($Data.truncated)")
+        foreach ($e in $Data.elements) {
+            $val = ''; if ($e.Contains('value')) { $val = [string]$e.value }
+            $id = ''; if ($e.Contains('automationId')) { $id = [string]$e.automationId }
+            $cells = @($e.ref, $e.role, $e.name, $id, $val, (@($e.actions) -join ',')) | ForEach-Object { ([string]$_) -replace '[\r\n|]', ' ' }
+            $null = $lines.Add($cells -join '|')
+        }
+        $text = $lines -join "`n"
+    }
+    if ($Out -and $Data.Contains('ok') -and $Data.ok) {
+        $path = [System.IO.Path]::GetFullPath($Out)
+        [System.IO.File]::WriteAllText($path, $text + "`n", (New-Object System.Text.UTF8Encoding($false)))
+        $short = [ordered]@{ ok = $true; out = $path }
+        if ($Data.Contains('count')) { $short.count = $Data.count }
+        if ($Data.Contains('truncated')) { $short.truncated = $Data.truncated }
+        $text = ConvertTo-Json -InputObject $short -Compress
+    }
+    Write-Utf8 $text
 }
 
 function Stop-With([int]$Code, [string]$Kind, [string]$Message) {
@@ -691,6 +720,12 @@ if ($Help) {
     Write-Utf8 ($source.Substring($from, $source.IndexOf('#>') - $from).Trim())
     exit 0
 }
+if ($FindFile) {
+    if ($Find) { Stop-With 2 'usage' 'Give -Find or -FindFile, not both.' }
+    try { $Find = ([System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $FindFile).ProviderPath, [System.Text.Encoding]::UTF8) -replace '\r?\n\z', '').Trim() } catch { Stop-With 2 'usage' "Cannot read -FindFile $FindFile." }
+    if (-not $Find) { Stop-With 2 'usage' '-FindFile is empty.' }
+}
+if ($Flat -and $Command -ne 'tree') { Stop-With 2 'usage' '-Flat is only for tree.' }
 if (@($Rest).Count -gt 0 -and $Rest) { Stop-With 2 'usage' "Unknown argument: $($Rest -join ' '). Run with -h for help." }
 if ($Commands -notcontains $Command) { Stop-With 2 'usage' "Unknown command '$Command'. Use one of: $($Commands -join ', '). Run with -h for help." }
 if ($Direction -and @('up', 'down', 'left', 'right') -notcontains $Direction) { Stop-With 2 'usage' '-Direction is up, down, left or right.' }

@@ -36,6 +36,8 @@ The older accessibility interface (LegacyIAccessible, MSAA) is not a way out: it
 
 - The window is minimized: some Store apps are suspended then. Ask the person to open it; do not restore it yourself.
 - Chromium and Electron programs build the tree on the first request: run `tree` again after two seconds. If it stays empty, the program has to be started with `--force-renderer-accessibility`; ask before you restart it.
-- Long lists hold only the visible rows: scroll the list, then run `tree` again.
+- Long lists hold only the visible rows: use the program's filter or search field, or scroll the list, then run `tree` again.
+- Grids in component suites (DevExpress, Telerik, Infragistics and similar) often show the rows but not the cells of an edit grid: a row can be added with the window's own button, but its cells can be neither read nor filled, and screen captures may show them black. Fill the other fields, then give the person the exact values for the cells, or use the program's import of a file it exported itself.
+- Some buttons exist twice: a disabled copy in the ribbon and an enabled one in the toolbar of the open tab or pane. Take the enabled one under the pane you work in.
 - Games, remote desktops, virtual machines and drawing areas are one picture without elements. Say that they cannot be operated this way.
 - `limited` window or exit code 5: the program runs as administrator. The person does that part.

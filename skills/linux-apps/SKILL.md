@@ -1,6 +1,6 @@
 ---
 name: linux-apps
-description: Works in desktop programs on this Linux computer in the background, without moving the mouse, typing or raising windows. Use when asked to read, press or fill something in a Linux program. Not for websites, for files a command can change directly, or for macOS (mac-apps) and Windows (windows-apps).
+description: Works in desktop programs on this Linux computer in the background, without moving the mouse, typing or raising windows. Use when asked to read, press or fill something in a Linux program. Not for websites, system tasks (linux-system), macOS (mac-apps) or Windows (windows-apps).
 products: [code, desktop]
 ---
 

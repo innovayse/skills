@@ -1,6 +1,6 @@
 ---
 name: mac-apps
-description: Works in desktop programs on this Mac in the background, without moving the mouse, typing or raising windows. Use when asked to read, press, fill or automate something in a Mac program. Not for websites, for files a command can change directly, or for Windows (windows-apps) and Linux (linux-apps).
+description: Works in desktop programs on this Mac in the background, without moving the mouse, typing or raising windows. Use when asked to read, press, fill or automate something in a Mac program. Not for websites, system tasks (mac-system), Windows (windows-apps) or Linux (linux-apps).
 products: [code]
 ---
 
