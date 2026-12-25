@@ -16,24 +16,28 @@ All work goes through `scripts/win-ui.ps1`, which uses Windows UI Automation. It
 - Prefer a direct way when there is one: a file, a command or an API is safer than a window.
 
 ## Procedure
-Below, `win-ui` stands for `powershell -NoProfile -ExecutionPolicy Bypass -File "<skill folder>/scripts/win-ui.ps1"`. `pwsh` works the same. If company policy blocks scripts → tell the person, do not work around it.
+Below, `win-ui` stands for `powershell -NoProfile -ExecutionPolicy Bypass -File "<skill folder>/scripts/win-ui.ps1"`. `pwsh` works the same. If company policy blocks scripts → tell the person, do not work around it. In `cmd`, write the script path without quotes when it has no spaces: some shells reject the quoted path with "Illegal characters".
 
 1. Run `win-ui windows`, or `win-ui windows -Find "part of the title"`. Take `handle` and `ref` of the right window. A line with `owner` is a dialog of that window; work in the dialog first.
-2. If the program is not open → start it minimized: `Start-Process <program> -WindowStyle Minimized`, then `win-ui wait -Find "part of the title"`. Some programs ignore this and open in front; tell the person before you start one.
+2. If the program is not open → start it minimized: `Start-Process <program> -WindowStyle Minimized`, then `win-ui wait -Find "part of the title"`. Some programs ignore this and open in front; tell the person before you start one. If starting by name fails → use the full path of the `.exe` (look under `C:\Program Files` or in the Start menu shortcut's target).
 3. If the window is marked `foreground` → the person may be typing there. Say what you are about to change and wait for the answer. If it is `limited` → it probably runs as administrator and cannot be operated from here.
 4. Run `win-ui tree -Window <handle> -Find "Save"`. Without `-Find` it lists everything; narrow it with `-Role Button`, `-Depth 4` or `-Ref <ref of a part>`. `truncated: true` means there is more.
+   - A large tree or non-Latin names (Armenian, Russian) → add `-Flat -Out <file>` and read the file: one line per element, UTF-8, nothing garbled by the console.
+   - Non-Latin text to search for → write it to a UTF-8 file and use `-FindFile <file>`, not `-Find`. Or search by `automationId` or by a code or number shown in the row.
 5. Act only with a command that the element lists in `actions`:
    - `win-ui invoke -Ref <ref>` presses a button or opens an item.
    - `win-ui set-value -Ref <ref> -Value "text"` replaces the whole content of a field. For long text, several lines, quotes or a text that starts with `-`, write a UTF-8 file and use `-ValueFile <file>`.
    - `win-ui toggle -Ref <ref> -State on`, `win-ui select -Ref <ref>`, `win-ui expand -Ref <ref>` (`-Collapse` to close), `win-ui scroll -Ref <ref>` (`-Direction down` or `-Percent 100` for a scroll area).
    - `win-ui close -Ref <ref of the window>` asks the window to close, as its X does.
-6. After each step that opens, closes or loads something → `win-ui wait -Window <handle> -Find "text" -Timeout 20` (`-Gone` for something that must disappear), then `tree` again. Refs are valid only while the element stays the same.
-7. Go by the exit code:
+6. Long lists and grids hold only the visible rows (a list of 800 shows about 30). Use the program's own filter or search field (`set-value` into it), `wait` for the row, then act on it. Scrolling row by row is the last resort.
+7. After each step that opens, closes or loads something → `win-ui wait -Window <handle> -Find "text" -Timeout 20` (`-Gone` for something that must disappear), then `tree` again. Refs are valid only while the element stays the same.
+8. Go by the exit code:
    - 3 (gone or changed) → run `tree` again and take the new ref.
    - 4 (no way in the background) → try another element with the same effect, for example a button instead of a menu; read `references/controls.md` for what works where. If there is none → do that step yourself with the `screen_*` tools when they are in your tool list (`screen_look`, then `screen_click`, `screen_type` or `screen_key`), and go on. Only without them tell the person exactly what to press, `wait` for the result, and go on.
    - 5 (password field or no access) → leave it to the person.
    - 1 or 6 → look at the window before you repeat; the action may have worked.
-8. If `foregroundChanged` is `true` → a window came to the front or the person switched windows. If the program did it, tell the person before the next such step.
+   - `invoke` on a list or tree row only selected it and nothing opened → look for the program's own open or edit button first; otherwise open it with a double click through the `screen_*` tools, as for exit code 4.
+9. If `foregroundChanged` is `true` → a window came to the front or the person switched windows. If the program did it, tell the person before the next such step.
 
 ## Bundled files
 - `scripts/win-ui.ps1`: all commands; `-h` prints them with options and exit codes. Reading: `windows`, `tree`, `get-value`, `wait`. The other commands change something.
@@ -59,10 +63,14 @@ A few plain lines in the language of the person's latest message: what was done 
 - NEVER answer "Save changes?" or close a window with unsaved work without asking.
 - Touch only the windows the task needs, and do not repeat private content you saw that the task does not need.
 
+- NEVER click or type into a part of the screen that is black or shows no elements, at guessed coordinates. Look once more; if it stays so, tell the person what to enter there.
+
 ## Common mistakes
 - Reusing a ref after a dialog, page or list changed → run `tree` again.
 - Reading the whole tree of a large program → use `-Find`, `-Role`, or `-Ref` of one pane.
 - Searching for an English label in a program in another language → look at the names in `tree` first; `automationId` often stays the same.
 - Reporting success from `ok: true` → read the state back.
 - Repeating `invoke` because nothing seems to happen → look for a dialog in `windows` first; a second press can send twice.
+- Searching a long list by reading the tree → only visible rows are there; use the program's filter field.
+- Passing Armenian or Russian text in `-Value` or `-Find` from `cmd` → use `-ValueFile` and `-FindFile`.
 - Broken Armenian or Russian letters when the output is captured in PowerShell → set `[Console]::OutputEncoding = [Text.Encoding]::UTF8` in that shell first.
